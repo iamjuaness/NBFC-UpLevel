@@ -15,21 +15,19 @@ NBFC es un servicio multiplataforma para controlar los ventiladores de portátil
 | Cliente | Corregido un crash cuando el servicio no responde y otro en .NET 4.8 por un binding TwoWay a una propiedad de solo lectura. |
 | UI | Ventana principal rediseñada: tarjetas, control segmentado Disabled / Read-only / Enabled, temperatura grande y layout redimensionable. |
 | Configs | Config nueva: **Lenovo ThinkPad T490** (`20N20041US`), probada en modo solo lectura y Enabled en hardware real. |
-| Releases | Un workflow de GitHub Actions compila y publica un zip portable para Windows al empujar un tag `v*`. |
+| Releases | Un workflow de GitHub Actions compila y publica el instalador (`setup.exe`, `.msi`) y un zip portable al empujar un tag `v*`. |
 
 La lista completa está en los [pull requests](https://github.com/iamjuaness/NBFC-UpLevel/pulls?q=is%3Apr+is%3Amerged).
 
 ## Descarga
 
-Las releases están en [Releases](https://github.com/iamjuaness/NBFC-UpLevel/releases) como `NBFC-UpLevel-<versión>-win.zip`. Todavía no hay instalador MSI.
+Descarga el último instalador desde [Releases](https://github.com/iamjuaness/NBFC-UpLevel/releases):
 
-### Actualizar una instalación existente de NBFC (Windows)
+- `NBFC-UpLevel-<versión>-setup.exe`: instalador (instala .NET Framework 4.5.2 si falta).
+- `NBFC-UpLevel-<versión>.msi`: el mismo paquete sin bootstrapper.
+- `NBFC-UpLevel-<versión>-win.zip`: archivos portables para instalación manual.
 
-1. Instala NBFC desde las [releases del upstream](https://github.com/UraniumDonut/nbfc-revive/releases) si no lo tienes.
-2. Detén el servicio desde una terminal de administrador: `net stop NbfcService`.
-3. Cierra el cliente NoteBook FanControl (puede estar en la bandeja del sistema).
-4. Extrae el zip sobre `C:\Program Files (x86)\NoteBook FanControl\`, reemplazando los archivos.
-5. Arranca el servicio: `net start NbfcService`.
+Ejecuta el instalador como administrador. Usa el mismo código de actualización que el NBFC original, así que debería actualizar una instalación existente. El instalador no está firmado, por lo que SmartScreen de Windows puede mostrar un aviso.
 
 > **Antes de activar el control con una config que no hayas probado, empieza en modo Read-only** y comprueba que la temperatura y la velocidad se ven coherentes. Una config incorrecta puede escribir valores inválidos en el controlador embebido.
 
@@ -55,7 +53,7 @@ La [Wiki de NBFC](https://github.com/hirschmann/nbfc/wiki) es el mejor punto de 
 
 ## Contribuir
 
-Issues y pull requests son bienvenidos. Lee antes [CONTRIBUTING.md](CONTRIBUTING.md).
+Issues y pull requests son bienvenidos. Lee antes [CONTRIBUTING.md](CONTRIBUTING.md). Ramas y releases siguen [docs/RELEASE.md](docs/RELEASE.md): el trabajo entra por pull requests a `develop`.
 
 ## Créditos y licencia
 

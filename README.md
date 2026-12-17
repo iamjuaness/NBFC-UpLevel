@@ -15,21 +15,19 @@ NBFC is a cross-platform fan control service for notebooks. It comes with a powe
 | Client | Fixed a crash when the service is unreachable, and a crash on .NET 4.8 caused by a two-way binding to a read-only property. |
 | UI | Redesigned main window: cards, a segmented Disabled / Read-only / Enabled control, large temperature readout, resizable layout. |
 | Configs | New config: **Lenovo ThinkPad T490** (`20N20041US`), tested in read-only and enabled mode on real hardware. |
-| Releases | A GitHub Actions workflow builds and publishes a portable Windows zip when a `v*` tag is pushed. |
+| Releases | A GitHub Actions workflow builds and publishes the installer (`setup.exe`, `.msi`) and a portable zip when a `v*` tag is pushed. |
 
 The full list is in the [pull requests](https://github.com/iamjuaness/NBFC-UpLevel/pulls?q=is%3Apr+is%3Amerged).
 
 ## Download
 
-Releases are published at [Releases](https://github.com/iamjuaness/NBFC-UpLevel/releases) as `NBFC-UpLevel-<version>-win.zip`. There is no MSI installer yet.
+Get the latest installer from [Releases](https://github.com/iamjuaness/NBFC-UpLevel/releases):
 
-### Upgrading an existing NBFC installation (Windows)
+- `NBFC-UpLevel-<version>-setup.exe`: installer (installs .NET Framework 4.5.2 if missing).
+- `NBFC-UpLevel-<version>.msi`: the same package without the bootstrapper.
+- `NBFC-UpLevel-<version>-win.zip`: portable files for manual installs.
 
-1. Install NBFC from the [upstream releases](https://github.com/UraniumDonut/nbfc-revive/releases) if you do not have it.
-2. Stop the service from an administrator terminal: `net stop NbfcService`.
-3. Close the NoteBook FanControl client (it may be in the system tray).
-4. Extract the zip over `C:\Program Files (x86)\NoteBook FanControl\`, replacing existing files.
-5. Start the service again: `net start NbfcService`.
+Run the installer as administrator. It uses the same upgrade code as upstream NBFC, so it should upgrade an existing installation. The installer is not code-signed, so Windows SmartScreen may show a warning.
 
 > **Before enabling fan control on a config you did not test, start in Read-only mode** and check that the temperature and fan speed look right. A wrong config can write invalid values to the embedded controller.
 
@@ -59,7 +57,7 @@ The [NBFC Wiki](https://github.com/hirschmann/nbfc/wiki) is the first place to g
 
 ## Contributing
 
-Issues and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first.
+Issues and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) first. Branches and releases follow [docs/RELEASE.md](docs/RELEASE.md): work goes through pull requests to `develop`.
 
 ## Credits and license
 
