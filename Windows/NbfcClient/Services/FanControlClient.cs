@@ -27,7 +27,7 @@ namespace NbfcClient.Services
 
         public int UpdateInterval
         {
-            get { return this.timer.Interval.Seconds; }
+            get { return (int)this.timer.Interval.TotalMilliseconds; }
             set
             {
                 int updateInterval = value > 0 ? value : 1000;
@@ -186,7 +186,9 @@ namespace NbfcClient.Services
             catch (Exception e)
             {
                 logger.Warn(e, "Attempt to call a service method failed");
-                client.Abort();
+
+                // client is null if its constructor threw
+                client?.Abort();
                 client = null;
             }
         }
