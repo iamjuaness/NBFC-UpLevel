@@ -45,6 +45,8 @@ namespace StagWare.Settings
                             {
                                 instance.UpgradeSettings(fileVersion, settingsVersion);
                             }
+
+                            FillMissingDefaults(instance);
                         }
                     }
                     catch (Exception e)
@@ -212,6 +214,26 @@ namespace StagWare.Settings
                     // If there is no DefaultValueAttribute, the property
                     // will be set to the default value of the property's type
                     pInfo.SetValue(settings, defaultAttrib?.Value, null);
+                }
+            }
+        }
+
+        // Elements missing from an older settings file deserialize as null. Without this,
+        // e.g. a null tray icon color becomes a transparent (invisible) icon.
+        // shortcut: only reference-type properties are detected as missing, value types keep their zero value.
+        private static void FillMissingDefaults(T settings)
+        {
+            foreach (PropertyInfo pInfo in GetNonStaticProperties(typeof(T)))
+            {
+                if (pInfo.CanWrite && !pInfo.PropertyType.IsValueType && pInfo.GetValue(settings, null) == null)
+                {
+                    var defaultAttrib = pInfo.GetCustomAttributes(typeof(DefaultValueAttribute), false)
+                        .FirstOrDefault() as DefaultValueAttribute;
+
+                    if (defaultAttrib != null)
+                    {
+                        pInfo.SetValue(settings, defaultAttrib.Value, null);
+                    }
                 }
             }
         }
