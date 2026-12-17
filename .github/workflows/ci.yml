@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [develop, master]
+  pull_request:
+    branches: [develop, master]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - name: Restore
+        shell: pwsh
+        run: msbuild NoteBookFanControl.NoWix.slnf -t:restore -p:RestorePackagesConfig=true -p:Configuration=ReleaseWindows -v:m
+
+      # Projects target .NET Framework 4.5, whose targeting pack is not on the runner.
+      - name: Build
+        shell: pwsh
+        run: msbuild NoteBookFanControl.NoWix.slnf -p:Configuration=ReleaseWindows -p:TargetFrameworkVersion=v4.8 -v:m -nologo
+
+      - name: Test (configs)
+        shell: pwsh
+        run: |
+          $vt = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -find "**\vstest.console.exe" | Select-Object -First 1
+          $adapter = (Resolve-Path "packages\xunit.runner.visualstudio.2.4.1\build\net20").Path
+          & $vt Tests\StagWare.FanControl.Configurations.Tests\bin\Release\StagWare.FanControl.Configurations.Tests.dll "/TestAdapterPath:$adapter"
+          if ($LASTEXITCODE -ne 0) { throw "Config tests failed" }
+
+      # Timer-based tests that are occasionally flaky: reported but never block a PR.
+      - name: Test (fan control, non-blocking)
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $vt = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -find "**\vstest.console.exe" | Select-Object -First 1
+          $adapter = (Resolve-Path "packages\xunit.runner.visualstudio.2.4.1\build\net20").Path
+          & $vt Tests\StagWare.FanControl.Tests\bin\Release\StagWare.FanControl.Tests.dll "/TestAdapterPath:$adapter"
