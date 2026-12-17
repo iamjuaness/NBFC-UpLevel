@@ -52,7 +52,15 @@ namespace StagWare.FanControl.Service
 
             if (SettingsService.Settings.Autostart)
             {
-                Start(SettingsService.Settings.ReadOnly);
+                try
+                {
+                    Start(SettingsService.Settings.ReadOnly);
+                }
+                catch (Exception e)
+                {
+                    // An unhandled exception here would prevent the whole service from starting
+                    logger.Error(e, "Autostart failed");
+                }
             }
         }
 

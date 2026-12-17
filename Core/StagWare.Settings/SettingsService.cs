@@ -160,10 +160,24 @@ namespace StagWare.Settings
                 Directory.CreateDirectory(dir);
             }
 
-            using (FileStream fs = new FileStream(SettingsFilePath, FileMode.Create))
+            // Write to a temp file first: truncating the real file in place leaves it empty
+            // if the process dies or power is lost mid-write, which resets all settings.
+            string tmp = SettingsFilePath + ".tmp";
+
+            using (FileStream fs = new FileStream(tmp, FileMode.Create))
             {
                 var serializer = new XmlSerializer(typeof(T));
                 serializer.Serialize(fs, Settings);
+                fs.Flush(true);
+            }
+
+            if (File.Exists(SettingsFilePath))
+            {
+                File.Replace(tmp, SettingsFilePath, null);
+            }
+            else
+            {
+                File.Move(tmp, SettingsFilePath);
             }
         }
 

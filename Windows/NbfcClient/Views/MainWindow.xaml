@@ -10,10 +10,10 @@
     mc:Ignorable="d"
         
     Title="NoteBook FanControl" 
-    Height="345" 
-    Width="390" 
-    MinWidth="350" 
-    MinHeight="200"
+    Height="420" 
+    Width="420" 
+    MinWidth="380" 
+    MinHeight="320"
     Foreground="#FF2E2E2E"
     Icon="/NoteBookFanControl;component/fan.ico"
     WindowStartupLocation="CenterScreen" 
@@ -23,189 +23,134 @@
     DataContext="{Binding Main, Source={StaticResource ViewModelLocator}}">
 
     <Window.Resources>
-        <SolidColorBrush x:Key="HeaderBrush" Color="#FF191919"/>
-        <SolidColorBrush x:Key="BorderBrush" Color="#FF999999"/>
+        <SolidColorBrush x:Key="HeaderBrush" Color="#FF1F2933"/>
+        <SolidColorBrush x:Key="MutedBrush" Color="#FF6B7785"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#FF2D7DD2"/>
+        <SolidColorBrush x:Key="CardBorderBrush" Color="#FFDDE3EA"/>
+        <SolidColorBrush x:Key="PageBrush" Color="#FFF3F5F8"/>
+
+        <!-- Segmented control look for the Disabled / Read-only / Enabled radio buttons -->
+        <Style x:Key="SegmentStyle" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{StaticResource HeaderBrush}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="bd" Padding="14,6" Background="White"
+                                BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#FFE8F1FB"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentBrush}"/>
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="14,10"/>
+        </Style>
     </Window.Resources>
 
-    <Grid>
-        <!--Background-->
-        <Grid.Background>
-            <SolidColorBrush Color="{DynamicResource {x:Static SystemColors.ControlColorKey}}"/>
-        </Grid.Background>
+    <Grid Background="{StaticResource PageBrush}" Margin="0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
 
-        <Border 
-            BorderBrush="{DynamicResource BorderBrush}" 
-		    BorderThickness="0,1" 
-		    Height="38" 
-		    VerticalAlignment="Top" />
-        
-        <Rectangle
-            Fill="White" 
-            Margin="0,38,0,0"/>
+        <!--Config selector + settings-->
+        <Border Grid.Row="0" Style="{StaticResource CardStyle}" Margin="12,12,12,6">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Command="{Binding SettingsCommand}"
+                        Width="28" Height="28" Padding="4" Margin="8,0,0,0" ToolTip="Settings">
+                    <Image Source="{StaticResource settings}"/>
+                </Button>
+                <Button DockPanel.Dock="Right" Command="{Binding SelectConfigCommand}"
+                        Content="Change…" Padding="10,0" Height="28" Margin="8,0,0,0"
+                        ToolTip="Select a config"/>
+                <StackPanel>
+                    <TextBlock Text="Selected config" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                    <TextBlock Text="{Binding SelectedConfig}" FontWeight="SemiBold"
+                               Foreground="{StaticResource HeaderBrush}" TextTrimming="CharacterEllipsis"
+                               ToolTip="{Binding SelectedConfig}"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
 
-        <!--Config selector-->
-        <DockPanel Margin="0,0,38,0" Height="38" VerticalAlignment="Top">
+        <!--Service status + temperature-->
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="12,6">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
 
-            <TextBlock 
-                Text="Selected config:" 
-                DockPanel.Dock="Left"
-                VerticalAlignment="Center" 
-                Margin="10,0,6,0"
-                Foreground="{StaticResource HeaderBrush}"/>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Fan control service" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,4"/>
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Content="Disabled" Style="{StaticResource SegmentStyle}" IsChecked="{Binding IsServiceDisabled}"/>
+                        <RadioButton Content="Read-only" Style="{StaticResource SegmentStyle}" IsChecked="{Binding IsServiceReadOnly}" Margin="-1,0,0,0"/>
+                        <RadioButton Content="Enabled" Style="{StaticResource SegmentStyle}" IsChecked="{Binding IsServiceEnabled}" Margin="-1,0,0,0"/>
+                    </StackPanel>
+                </StackPanel>
 
-            <TextBox 
-                Text="{Binding SelectedConfig}" 
-                Height="23"
-                TextWrapping="Wrap" 
-                HorizontalAlignment="Stretch"
-                VerticalAlignment="Center" 
-                IsReadOnly="True" 
-                VerticalContentAlignment="Center" />
-        </DockPanel>
-
-        <Button 
-            Command="{Binding SelectConfigCommand}"
-            Content="..."        	
-            VerticalAlignment="Top"        
-            Width="23"        
-            Height="23"
-            ToolTip="Select a config" 
-            DockPanel.Dock="Left" 
-            VerticalContentAlignment="Center" 
-            Margin="0,8,10,0" 
-            HorizontalAlignment="Right"/>
-
-        <!--Version-->
-        <Label 
-            Content="{Binding Version}" 
-            Margin="0,43,10,0" 
-            VerticalAlignment="Top" 
-            Foreground="{StaticResource BorderBrush}" 
-            HorizontalAlignment="Right" 
-            FontFamily="Segoe UI Light"/>
-
-        <!--World Blood Cancer Day Link-->
-        <TextBlock 
-            x:Name="wbcd"
-            Margin="0,66,14,0" 
-            VerticalAlignment="Top" 
-            HorizontalAlignment="Right" 
-            Foreground="Red" 
-            FontSize="18"
-            ToolTip="#wbcd - World Blood Cancer Day (28/05)" 
-            FontWeight="SemiBold">
-            
-            <Hyperlink 
-                NavigateUri="https://twitter.com/hashtag/wbcd"
-                RequestNavigate="wbcd_RequestNavigate"
-                Foreground="Red"
-                TextDecorations="{x:Null}">
-                &amp;
-            </Hyperlink>
-        </TextBlock>
-
-        <!--Service status-->
-        <TextBlock 
-            Text="Fan control service status:"
-            HorizontalAlignment="Left" 
-            Margin="18,48,0,0"
-            VerticalAlignment="Top"
-            FontWeight="Medium"
-            Foreground="{StaticResource HeaderBrush}"/>
-
-        <StackPanel 
-            Orientation="Horizontal"
-            HorizontalAlignment="Stretch" 
-            VerticalAlignment="Top" 
-            Margin="26,69,48,0" 
-            Height="18">
-
-            <RadioButton 
-                Content="Disabled" 
-                HorizontalAlignment="Left" 
-                VerticalAlignment="Top"
-                IsChecked="{Binding IsServiceDisabled}"
-                Margin="0,0,7,0"/>
-
-            <RadioButton 
-                Content="Read-only" 
-                HorizontalAlignment="Left" 
-                VerticalAlignment="Top"
-                IsChecked="{Binding IsServiceReadOnly}" 
-                Margin="0,0,7,0" />
-            
-            <RadioButton 
-                Content="Enabled" 
-                HorizontalAlignment="Left" 
-                VerticalAlignment="Top"
-                IsChecked="{Binding IsServiceEnabled}" />
-        </StackPanel>
-
-        <!--Temperature-->
-        <StackPanel 
-            Orientation="Horizontal" 
-            Height="18" 
-            Margin="18,98,48,0" 
-            VerticalAlignment="Top">
-
-            <TextBlock 
-                HorizontalAlignment="Left"
-                Text="{Binding TemperatureSourceName, StringFormat=Temperature (\{0\}):}" 
-                VerticalAlignment="Top" 
-                Margin="0,0,7,0"
-                FontWeight="Medium"
-                Foreground="{StaticResource HeaderBrush}"/>
-
-            <TextBlock 
-                HorizontalAlignment="Left"
-                Text="{Binding Temperature, StringFormat=\{0\}°C}"
-                VerticalAlignment="Top"/>
-        </StackPanel>
+                <StackPanel Grid.Column="1" Margin="16,0,0,0" HorizontalAlignment="Right">
+                    <TextBlock Text="{Binding TemperatureSourceName}" TextTrimming="CharacterEllipsis" MaxWidth="150"
+                               ToolTip="{Binding TemperatureSourceName}"
+                               FontSize="11" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Right"/>
+                    <TextBlock Text="{Binding Temperature, StringFormat={}{0}°C}" FontSize="26" FontWeight="SemiBold"
+                               Foreground="{StaticResource HeaderBrush}" HorizontalAlignment="Right"/>
+                </StackPanel>
+            </Grid>
+        </Border>
 
         <!--Fan info-->
-        <ScrollViewer 
-            Margin="10,126,10,45"
-            DataContext="{Binding FanControllers}" 
-            d:DataContext="{d:DesignData /DesignData/FanControllerCollection.xaml}">
-
+        <ScrollViewer Grid.Row="2" Margin="12,0" VerticalScrollBarVisibility="Auto"
+                      DataContext="{Binding FanControllers}"
+                      d:DataContext="{d:DesignData /DesignData/FanControllerCollection.xaml}">
             <ItemsControl ItemsSource="{Binding}" Foreground="{StaticResource HeaderBrush}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Grid Margin="0,5,10,5">
+                        <Border Style="{StaticResource CardStyle}" Margin="0,6" Padding="4">
                             <uc:FanController />
-                        </Grid>
+                        </Border>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
         </ScrollViewer>
 
-        <!--Settings-->
-        <Button
-            Command="{Binding SettingsCommand}"
-            Margin="0,0,10,10" 
-            VerticalAlignment="Bottom" 
-            Height="20" 
-            HorizontalAlignment="Right" 
-            Width="20"
-            Padding="2" 
-            ToolTip="Settings">
+        <!--Footer-->
+        <DockPanel Grid.Row="3" Margin="12,6,12,10">
+            <TextBlock DockPanel.Dock="Right" Text="{Binding Version}" Foreground="{StaticResource MutedBrush}"
+                       FontFamily="Segoe UI Light" VerticalAlignment="Center" Margin="8,0,0,0"/>
 
-            <Image Source="{StaticResource settings}"/>
-        </Button>
+            <TextBlock x:Name="wbcd" DockPanel.Dock="Right" Foreground="Red" FontSize="16" FontWeight="SemiBold"
+                       VerticalAlignment="Center" Margin="8,0,0,0"
+                       ToolTip="#wbcd - World Blood Cancer Day (28/05)">
+                <Hyperlink NavigateUri="https://twitter.com/hashtag/wbcd"
+                           RequestNavigate="wbcd_RequestNavigate" Foreground="Red" TextDecorations="{x:Null}">&amp;</Hyperlink>
+            </TextBlock>
 
-        <!--Donation-->
-        <TextBlock 
-            Margin="10,0,0,14" 
-            VerticalAlignment="Bottom" 
-            HorizontalAlignment="Left" 
-            ToolTip="Please click here if you want to support me with a small donation via PayPal">      
-            
-            <Hyperlink 
-                NavigateUri="https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&amp;hosted_button_id=HUALCC9HY9MKC"
-                RequestNavigate="donationLink_RequestNavigate">
-                If you like my work, click here to buy me a beer :)
-            </Hyperlink>
-        </TextBlock>
+            <TextBlock VerticalAlignment="Center" FontSize="11" TextTrimming="CharacterEllipsis"
+                       ToolTip="Please click here if you want to support me with a small donation via PayPal">
+                <Hyperlink NavigateUri="https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&amp;hosted_button_id=HUALCC9HY9MKC"
+                           RequestNavigate="donationLink_RequestNavigate">If you like my work, click here to buy me a beer :)</Hyperlink>
+            </TextBlock>
+        </DockPanel>
 
         <!--Notify icon-->
         <uc:BindableTaskbarIcon

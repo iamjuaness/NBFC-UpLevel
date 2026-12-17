@@ -7,9 +7,9 @@
     xmlns:vm="clr-namespace:NbfcClient.ViewModels"
     
     mc:Ignorable="d"  
-    Height="140" 
-    Background="White"
-    d:DesignHeight="140" 
+    Height="140"
+    Background="Transparent"
+    d:DesignHeight="140"
     d:DesignWidth="343"             
     d:DataContext="{d:DesignData Source=../DesignData/FanControllerViewModelData.xaml}">
 
@@ -57,7 +57,7 @@
             </Label>
             
             <ProgressBar 
-                Value="{Binding CurrentFanSpeed}" 
+                Value="{Binding CurrentFanSpeed, Mode=OneWay}"
                 Height="6"
                 Margin="10,79,65,0" 
                 VerticalAlignment="Top" />
