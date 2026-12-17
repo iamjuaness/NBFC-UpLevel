@@ -1,0 +1,27 @@
+{
+  "solution": {
+    "path": "NoteBookFanControl.sln",
+    "projects": [
+      "Core\\StagWare.FanControl\\StagWare.FanControl.csproj",
+      "Core\\NbfcService\\NbfcService.csproj",
+      "Core\\NbfcProbe\\NbfcProbe.csproj",
+      "Core\\StagWare.Configurations\\StagWare.FanControl.Configurations.csproj",
+      "Core\\StagWare.FanControl.Service\\StagWare.FanControl.Service.csproj",
+      "Windows\\ConfigEditor\\ConfigEditor.csproj",
+      "Windows\\NbfcClient\\NbfcClient.csproj",
+      "Core\\Plugins\\OpenHardwareMonitor\\OpenHardwareMonitorLib.csproj",
+      "Core\\Plugins\\StagWare.Hardware.LPC\\StagWare.Hardware.LPC.csproj",
+      "Core\\StagWare.BiosInfo\\StagWare.BiosInfo.csproj",
+      "Core\\Plugins\\StagWare.Plugins.ECWindows\\StagWare.Plugins.ECWindows.csproj",
+      "Core\\Plugins\\StagWare.Plugins.ECLinux\\StagWare.Plugins.ECLinux.csproj",
+      "Core\\Plugins\\StagWare.Hardware\\StagWare.Hardware.csproj",
+      "Core\\Plugins\\StagWare.Plugins.CpuTemperatureMonitor\\StagWare.Plugins.CpuTemperatureMonitor.csproj",
+      "Core\\NbfcCli\\NbfcCli.csproj",
+      "Core\\Plugins\\StagWare.Plugins.FSTemperatureMonitor\\StagWare.Plugins.FSTemperatureMonitor.csproj",
+      "Core\\Plugins\\StagWare.Plugins.ECSysLinux\\StagWare.Plugins.ECSysLinux.csproj",
+      "Tests\\StagWare.FanControl.Tests\\StagWare.FanControl.Tests.csproj",
+      "Core\\StagWare.Settings\\StagWare.Settings.csproj",
+      "Tests\\StagWare.FanControl.Configurations.Tests\\StagWare.FanControl.Configurations.Tests.csproj"
+    ]
+  }
+}
