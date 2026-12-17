@@ -6,11 +6,15 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version for a manual build (e.g. 1.8.0). Builds an artifact only, no release."
+        description: "Version for a manual build (e.g. 1.8.0). Builds artifacts only, no release."
         required: true
 
 permissions:
   contents: read
+
+env:
+  WIX_URL: https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip
+  WIX_SHA256: 6ac824e1642d6f7277d0ed7ea09411a508f6116ba6fae0aa5f2c7daa2ff43d31
 
 jobs:
   build:
@@ -23,19 +27,59 @@ jobs:
         shell: pwsh
         run: |
           $v = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}".TrimStart("v") } else { "${{ inputs.version }}" }
-          if ($v -notmatch '^\d+\.\d+\.\d+([-.][0-9A-Za-z.]+)?$') { throw "Invalid version: $v" }
+          if ($v -notmatch '^(\d+\.\d+\.\d+)([-.][0-9A-Za-z.]+)?$') { throw "Invalid version: $v" }
           "version=$v" >> $env:GITHUB_OUTPUT
+          "numeric=$($Matches[1])" >> $env:GITHUB_OUTPUT
+
+      # The MSI/bootstrapper version comes from the file version of NbfcService.exe.
+      - name: Stamp version
+        shell: pwsh
+        run: |
+          $n = "${{ steps.ver.outputs.numeric }}"
+          $i = "${{ steps.ver.outputs.version }}"
+          @"
+          using System.Reflection;
+
+          [assembly: AssemblyVersion("$n")]
+          [assembly: AssemblyFileVersion("$n")]
+          [assembly: AssemblyInformationalVersion("$i")]
+          "@ | Set-Content Common\CommonAssemblyVersion.cs -Encoding UTF8
+
+      - name: Generate Configs.wxs
+        shell: pwsh
+        run: Windows\Setup\NbfcSetup\Generate-Configs.ps1
+
+      - name: Get WiX 3.14 (portable)
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP "wix.zip"
+          Invoke-WebRequest $env:WIX_URL -OutFile $zip
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $env:WIX_SHA256.ToUpper()) { throw "WiX download hash mismatch" }
+          Expand-Archive $zip (Join-Path $env:RUNNER_TEMP "wix")
+          # The custom action project finds Microsoft.Deployment.WindowsInstaller through this search path.
+          $w = Join-Path $env:RUNNER_TEMP "wix"
+          @"
+          <Project>
+            <PropertyGroup><AssemblySearchPaths>`$(AssemblySearchPaths);$w\sdk;$w</AssemblySearchPaths></PropertyGroup>
+          </Project>
+          "@ | Set-Content (Join-Path $env:RUNNER_TEMP "wix-ci.targets")
 
       - uses: microsoft/setup-msbuild@v2
 
-      # Projects target .NET Framework 4.5, whose targeting pack is not on the runner.
       - name: Restore
         shell: pwsh
         run: msbuild NoteBookFanControl.NoWix.slnf -t:restore -p:RestorePackagesConfig=true -p:Configuration=ReleaseWindows -v:m
 
+      # Projects target .NET Framework 4.5, whose targeting pack is not on the runner.
       - name: Build
         shell: pwsh
-        run: msbuild NoteBookFanControl.NoWix.slnf -p:Configuration=ReleaseWindows -p:TargetFrameworkVersion=v4.8 -v:m -nologo
+        run: |
+          $w = Join-Path $env:RUNNER_TEMP "wix"
+          msbuild NoteBookFanControl.Release.slnf -p:Configuration=ReleaseWindows -p:TargetFrameworkVersion=v4.8 `
+            -p:CustomAfterMicrosoftCommonTargets="$env:RUNNER_TEMP\wix-ci.targets" `
+            -p:WixTargetsPath="$w\wix.targets" -p:WixCATargetsPath="$w\sdk\wix.ca.targets" `
+            -p:WixInstallPath="$w\" -p:WixTasksPath="$w\WixTasks.dll" -p:WixToolPath="$w\" `
+            -p:WixSdkPath="$w\sdk\" -p:WixExtDir="$w" -v:m -nologo
 
       - name: Test (configs)
         shell: pwsh
@@ -56,12 +100,20 @@ jobs:
 
       - name: Package
         shell: pwsh
-        run: .github/scripts/package.ps1 -Version "${{ steps.ver.outputs.version }}"
+        run: |
+          $v = "${{ steps.ver.outputs.version }}"
+          .github/scripts/package.ps1 -Version $v
+          Copy-Item Windows\Setup\NbfcBootstrapper\bin\Release\NoteBookFanControl.setup.exe "dist\NBFC-UpLevel-$v-setup.exe"
+          Copy-Item Windows\Setup\NbfcSetup\bin\Release\NbfcSetup.msi "dist\NBFC-UpLevel-$v.msi"
+          Get-ChildItem dist -File | Select-Object Name, Length
 
       - uses: actions/upload-artifact@v4
         with:
-          name: NBFC-UpLevel-${{ steps.ver.outputs.version }}-win
-          path: dist/*.zip
+          name: NBFC-UpLevel-${{ steps.ver.outputs.version }}
+          path: |
+            dist/*.exe
+            dist/*.msi
+            dist/*.zip
           if-no-files-found: error
 
   release:
@@ -78,6 +130,9 @@ jobs:
 
       - uses: softprops/action-gh-release@v2
         with:
-          files: dist/*.zip
+          files: |
+            dist/*.exe
+            dist/*.msi
+            dist/*.zip
           generate_release_notes: true
           prerelease: ${{ contains(github.ref_name, '-') }}
