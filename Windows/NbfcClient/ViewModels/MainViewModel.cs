@@ -6,10 +6,13 @@ using NbfcClient.NbfcService;
 using NbfcClient.Services;
 using NLog;
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using SettingsService = StagWare.Settings.SettingsService<NbfcClient.AppSettings>;
 
@@ -33,6 +36,14 @@ namespace NbfcClient.ViewModels
         private int temperature;
         private string temperatureSourceName;
         private ObservableCollection<FanControllerViewModel> fanControllers;
+
+        private const int HistoryLength = 60;
+        private const double GraphWidth = 360;
+        private const double GraphHeight = 44;
+        private readonly List<double> temperatureHistory = new List<double>();
+        private readonly List<double> fanSpeedHistory = new List<double>();
+        private PointCollection temperaturePoints = new PointCollection();
+        private PointCollection fanSpeedPoints = new PointCollection();
 
         private RelayCommand selectConfigCommand;
         RelayCommand settingsCommand;
@@ -130,6 +141,17 @@ namespace NbfcClient.ViewModels
         }
 
         public bool IsServiceUnavailable => !this.isServiceAvailable;
+
+        // Last minutes of temperature (20-100 °C) and of the speed of the first fan, as graph points
+        public PointCollection TemperaturePoints
+        {
+            get { return this.temperaturePoints; }
+        }
+
+        public PointCollection FanSpeedPoints
+        {
+            get { return this.fanSpeedPoints; }
+        }
 
         public int Temperature
         {
@@ -239,6 +261,7 @@ namespace NbfcClient.ViewModels
             Set(ref temperature, info.Temperature, nameof(Temperature));
             Set(ref selectedConfig, info.SelectedConfig, nameof(SelectedConfig));
             Set(ref temperatureSourceName, info.TemperatureSourceDisplayName, nameof(TemperatureSourceName));
+            AddHistory(info);
 
             if (info.FanStatus == null)
             {
@@ -253,6 +276,48 @@ namespace NbfcClient.ViewModels
                     fanControllers.Add(new FanControllerViewModel(client, i));
                 }
             }
+        }
+
+        private void AddHistory(FanControlInfo info)
+        {
+            if (!IsServiceAvailable)
+            {
+                return;
+            }
+
+            float fanSpeed = info.FanStatus != null && info.FanStatus.Length > 0 ? info.FanStatus[0].CurrentFanSpeed : 0;
+            Push(this.temperatureHistory, (info.Temperature - 20) / 80.0);
+            Push(this.fanSpeedHistory, fanSpeed / 100.0);
+
+            this.temperaturePoints = ToPoints(this.temperatureHistory);
+            this.fanSpeedPoints = ToPoints(this.fanSpeedHistory);
+            RaisePropertyChanged(nameof(TemperaturePoints));
+            RaisePropertyChanged(nameof(FanSpeedPoints));
+        }
+
+        private static void Push(List<double> history, double value)
+        {
+            history.Add(Math.Max(0, Math.Min(1, value)));
+
+            if (history.Count > HistoryLength)
+            {
+                history.RemoveAt(0);
+            }
+        }
+
+        // The newest value is at the right edge
+        private static PointCollection ToPoints(List<double> history)
+        {
+            double step = GraphWidth / (HistoryLength - 1);
+            var points = new PointCollection();
+
+            for (int i = 0; i < history.Count; i++)
+            {
+                double x = GraphWidth - (history.Count - 1 - i) * step;
+                points.Add(new Point(x, GraphHeight - history[i] * GraphHeight));
+            }
+
+            return points;
         }
 
         private static void SendOpenSelectConfigDialogMessage()
