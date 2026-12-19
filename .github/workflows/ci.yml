@@ -21,10 +21,9 @@ jobs:
         shell: pwsh
         run: msbuild NoteBookFanControl.NoWix.slnf -t:restore -p:RestorePackagesConfig=true -p:Configuration=ReleaseWindows -v:m
 
-      # Projects target .NET Framework 4.5, whose targeting pack is not on the runner.
       - name: Build
         shell: pwsh
-        run: msbuild NoteBookFanControl.NoWix.slnf -p:Configuration=ReleaseWindows -p:TargetFrameworkVersion=v4.8 -v:m -nologo
+        run: msbuild NoteBookFanControl.NoWix.slnf -p:Configuration=ReleaseWindows -v:m -nologo
 
       - name: Test (configs)
         shell: pwsh
