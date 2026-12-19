@@ -11,9 +11,9 @@
       <WriteRegister>47</WriteRegister>
       <MinSpeedValue>0</MinSpeedValue>
       <MaxSpeedValue>7</MaxSpeedValue>
-      <IndependentReadMinMaxValues>false</IndependentReadMinMaxValues>
+      <IndependentReadMinMaxValues>true</IndependentReadMinMaxValues>
       <MinSpeedValueRead>0</MinSpeedValueRead>
-      <MaxSpeedValueRead>0</MaxSpeedValueRead>
+      <MaxSpeedValueRead>27</MaxSpeedValueRead>
       <ResetRequired>true</ResetRequired>
       <FanSpeedResetValue>128</FanSpeedResetValue>
       <FanDisplayName>CPU/GPU compartido (MX250)</FanDisplayName>
@@ -50,106 +50,6 @@
         </TemperatureThreshold>
       </TemperatureThresholds>
       <FanSpeedPercentageOverrides>
-        <FanSpeedPercentageOverride>
-          <FanSpeedPercentage>85.71429</FanSpeedPercentage>
-          <FanSpeedValue>16</FanSpeedValue>
-          <TargetOperation>Read</TargetOperation>
-        </FanSpeedPercentageOverride>
-        <FanSpeedPercentageOverride>
-          <FanSpeedPercentage>85.71429</FanSpeedPercentage>
-          <FanSpeedValue>15</FanSpeedValue>
-          <TargetOperation>Read</TargetOperation>
-        </FanSpeedPercentageOverride>
-        <FanSpeedPercentageOverride>
-          <FanSpeedPercentage>71.42857</FanSpeedPercentage>
-          <FanSpeedValue>14</FanSpeedValue>
-          <TargetOperation>Read</TargetOperation>
-        </FanSpeedPercentageOverride>
-        <FanSpeedPercentageOverride>
-          <FanSpeedPercentage>57.14286</FanSpeedPercentage>
-          <FanSpeedValue>13</FanSpeedValue>
-          <TargetOperation>Read</TargetOperation>
-        </FanSpeedPercentageOverride>
-        <FanSpeedPercentageOverride>
-          <FanSpeedPercentage>42.8571434</FanSpeedPercentage>
-          <FanSpeedValue>12</FanSpeedValue>
-          <TargetOperation>Read</TargetOperation>
-        </FanSpeedPercentageOverride>
-        <FanSpeedPercentageOverride>
-          <FanSpeedPercentage>28.57143</FanSpeedPercentage>
-          <FanSpeedValue>11</FanSpeedValue>
-          <TargetOperation>Read</TargetOperation>
-        </FanSpeedPercentageOverride>
-        <FanSpeedPercentageOverride>
-          <FanSpeedPercentage>14.2857151</FanSpeedPercentage>
-          <FanSpeedValue>10</FanSpeedValue>
-          <TargetOperation>Read</TargetOperation>
-        </FanSpeedPercentageOverride>
-        <FanSpeedPercentageOverride>
-          <FanSpeedPercentage>0</FanSpeedPercentage>
-          <FanSpeedValue>8</FanSpeedValue>
-          <TargetOperation>Read</TargetOperation>
-        </FanSpeedPercentageOverride>
-        <FanSpeedPercentageOverride>
-          <FanSpeedPercentage>0</FanSpeedPercentage>
-          <FanSpeedValue>9</FanSpeedValue>
-          <TargetOperation>Read</TargetOperation>
-        </FanSpeedPercentageOverride>
-        <FanSpeedPercentageOverride>
-          <FanSpeedPercentage>100</FanSpeedPercentage>
-          <FanSpeedValue>17</FanSpeedValue>
-          <TargetOperation>Read</TargetOperation>
-        </FanSpeedPercentageOverride>
-        <FanSpeedPercentageOverride>
-          <FanSpeedPercentage>100</FanSpeedPercentage>
-          <FanSpeedValue>18</FanSpeedValue>
-          <TargetOperation>Read</TargetOperation>
-        </FanSpeedPercentageOverride>
-        <FanSpeedPercentageOverride>
-          <FanSpeedPercentage>100</FanSpeedPercentage>
-          <FanSpeedValue>19</FanSpeedValue>
-          <TargetOperation>Read</TargetOperation>
-        </FanSpeedPercentageOverride>
-        <FanSpeedPercentageOverride>
-          <FanSpeedPercentage>100</FanSpeedPercentage>
-          <FanSpeedValue>20</FanSpeedValue>
-          <TargetOperation>Read</TargetOperation>
-        </FanSpeedPercentageOverride>
-        <FanSpeedPercentageOverride>
-          <FanSpeedPercentage>100</FanSpeedPercentage>
-          <FanSpeedValue>21</FanSpeedValue>
-          <TargetOperation>Read</TargetOperation>
-        </FanSpeedPercentageOverride>
-        <FanSpeedPercentageOverride>
-          <FanSpeedPercentage>100</FanSpeedPercentage>
-          <FanSpeedValue>22</FanSpeedValue>
-          <TargetOperation>Read</TargetOperation>
-        </FanSpeedPercentageOverride>
-        <FanSpeedPercentageOverride>
-          <FanSpeedPercentage>100</FanSpeedPercentage>
-          <FanSpeedValue>23</FanSpeedValue>
-          <TargetOperation>Read</TargetOperation>
-        </FanSpeedPercentageOverride>
-        <FanSpeedPercentageOverride>
-          <FanSpeedPercentage>100</FanSpeedPercentage>
-          <FanSpeedValue>24</FanSpeedValue>
-          <TargetOperation>Read</TargetOperation>
-        </FanSpeedPercentageOverride>
-        <FanSpeedPercentageOverride>
-          <FanSpeedPercentage>100</FanSpeedPercentage>
-          <FanSpeedValue>25</FanSpeedValue>
-          <TargetOperation>Read</TargetOperation>
-        </FanSpeedPercentageOverride>
-        <FanSpeedPercentageOverride>
-          <FanSpeedPercentage>100</FanSpeedPercentage>
-          <FanSpeedValue>26</FanSpeedValue>
-          <TargetOperation>Read</TargetOperation>
-        </FanSpeedPercentageOverride>
-        <FanSpeedPercentageOverride>
-          <FanSpeedPercentage>100</FanSpeedPercentage>
-          <FanSpeedValue>27</FanSpeedValue>
-          <TargetOperation>Read</TargetOperation>
-        </FanSpeedPercentageOverride>
         <FanSpeedPercentageOverride>
           <FanSpeedPercentage>100</FanSpeedPercentage>
           <FanSpeedValue>28</FanSpeedValue>

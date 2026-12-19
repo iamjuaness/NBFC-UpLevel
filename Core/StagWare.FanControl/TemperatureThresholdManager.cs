@@ -67,16 +67,23 @@ namespace StagWare.FanControl
                 this.current = thresholds.First;
             }
 
+            // Move as many steps as the temperature requires. One step per call made the fan
+            // follow a fast temperature rise too slowly, one poll interval for each step.
             if (cpuTemperature <= this.current.Value.DownThreshold)
             {
-                if (this.current.Previous != null)
+                while ((this.current.Previous != null)
+                    && (cpuTemperature <= this.current.Value.DownThreshold))
                 {
                     this.current = this.current.Previous;
                 }
             }
-            else if ((this.current.Next != null) && (cpuTemperature >= this.current.Next.Value.UpThreshold))
+            else
             {
-                this.current = this.current.Next;
+                while ((this.current.Next != null)
+                    && (cpuTemperature >= this.current.Next.Value.UpThreshold))
+                {
+                    this.current = this.current.Next;
+                }
             }
 
             return this.current == null ? null : this.current.Value;

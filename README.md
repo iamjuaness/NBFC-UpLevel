@@ -23,7 +23,7 @@ The full list is in the [pull requests](https://github.com/iamjuaness/NBFC-UpLev
 
 Get the latest installer from [Releases](https://github.com/iamjuaness/NBFC-UpLevel/releases):
 
-- `NBFC-UpLevel-<version>-setup.exe`: installer (installs .NET Framework 4.5.2 if missing).
+- `NBFC-UpLevel-<version>-setup.exe`: installer (installs .NET Framework 4.8 if missing).
 - `NBFC-UpLevel-<version>.msi`: the same package without the bootstrapper.
 - `NBFC-UpLevel-<version>-win.zip`: portable files for manual installs.
 
@@ -37,11 +37,10 @@ Requirements: Visual Studio 2022 (MSBuild) and the .NET Framework 4.8 developer 
 
 ```powershell
 msbuild NoteBookFanControl.NoWix.slnf -t:restore -p:RestorePackagesConfig=true -p:Configuration=ReleaseWindows
-msbuild NoteBookFanControl.NoWix.slnf -p:Configuration=ReleaseWindows -p:TargetFrameworkVersion=v4.8
+msbuild NoteBookFanControl.NoWix.slnf -p:Configuration=ReleaseWindows
 .github/scripts/package.ps1 -Version 0.0.0-local
 ```
 
-The projects still declare .NET Framework 4.5; the `TargetFrameworkVersion` override is what CI uses because the 4.5 targeting pack is no longer available.
 
 ## Supported hardware
 
