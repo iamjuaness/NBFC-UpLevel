@@ -14,6 +14,7 @@ NBFC is a cross-platform fan control service for notebooks. It comes with a powe
 | Reliability | A failure during service autostart no longer prevents the whole service from starting. |
 | Client | Fixed a crash when the service is unreachable, and a crash on .NET 4.8 caused by a two-way binding to a read-only property. The window polls the service in the background, so a hung service no longer freezes it, and it shows a "Service not available" banner when the service does not answer. |
 | UI | Redesigned main window: cards, a segmented Disabled / Read-only / Enabled control, large temperature readout, resizable layout. Light and dark themes (System, Light or Dark in Settings) and restyled Settings and Select Config windows. |
+| UI | The main window shows a graph of the last 3 minutes of temperature and fan speed. Scroll bars follow the theme. |
 | Configs | New config: **Lenovo ThinkPad T490** (`20N20041US`), tested in read-only and enabled mode on real hardware. |
 | Releases | A GitHub Actions workflow builds and publishes the installer (`setup.exe`, `.msi`) and a portable zip when a `v*` tag is pushed. |
 
