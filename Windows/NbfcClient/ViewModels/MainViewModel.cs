@@ -25,6 +25,7 @@ namespace NbfcClient.ViewModels
         private bool isServiceReadOnly;
         private bool isServiceDisabled;
         private bool isServiceEnabled;
+        private bool isServiceAvailable = true;
         private int temperature;
         private string temperatureSourceName;
         private ObservableCollection<FanControllerViewModel> fanControllers;
@@ -115,6 +116,20 @@ namespace NbfcClient.ViewModels
             }
         }
 
+        public bool IsServiceAvailable
+        {
+            get { return this.isServiceAvailable; }
+            private set
+            {
+                if (Set(ref this.isServiceAvailable, value))
+                {
+                    RaisePropertyChanged(nameof(IsServiceUnavailable));
+                }
+            }
+        }
+
+        public bool IsServiceUnavailable => !this.isServiceAvailable;
+
         public int Temperature
         {
             get { return this.temperature; }
@@ -196,6 +211,7 @@ namespace NbfcClient.ViewModels
 
         private void UpdateProperties(FanControlInfo info)
         {
+            IsServiceAvailable = client.IsServiceAvailable;
             Set(ref isServiceDisabled, !info.Enabled, nameof(IsServiceDisabled));
             Set(ref isServiceReadOnly, (info.Enabled && info.ReadOnly), nameof(IsServiceReadOnly));
             Set(ref isServiceEnabled, (info.Enabled && !info.ReadOnly), nameof(IsServiceEnabled));

@@ -92,7 +92,8 @@
         </Border>
 
         <!--Service status + temperature-->
-        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="12,6">
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="12,6"
+                IsEnabled="{Binding IsServiceAvailable}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -116,6 +117,27 @@
                                Foreground="{StaticResource HeaderBrush}" HorizontalAlignment="Right"/>
                 </StackPanel>
             </Grid>
+        </Border>
+
+        <!--Shown when the service does not answer-->
+        <Border Grid.Row="2" Margin="12,6" Padding="14,10" VerticalAlignment="Top"
+                Background="#FFFDECEA" BorderBrush="#FFE5A29B" BorderThickness="1" CornerRadius="6"
+                Panel.ZIndex="1">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsServiceUnavailable}" Value="True">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <StackPanel>
+                <TextBlock Text="Service not available" FontWeight="SemiBold" Foreground="#FF9B2C20"/>
+                <TextBlock TextWrapping="Wrap" Foreground="#FF9B2C20" FontSize="11" Margin="0,2,0,0"
+                           Text="The NoteBook FanControl service does not answer. Check that it is installed and running. This window retries every few seconds."/>
+            </StackPanel>
         </Border>
 
         <!--Fan info-->
