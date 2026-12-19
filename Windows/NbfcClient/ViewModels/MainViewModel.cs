@@ -4,9 +4,12 @@ using GalaSoft.MvvmLight.Messaging;
 using NbfcClient.Messages;
 using NbfcClient.NbfcService;
 using NbfcClient.Services;
+using NLog;
+using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Reflection;
+using System.Threading.Tasks;
 using System.Windows.Media.Imaging;
 using SettingsService = StagWare.Settings.SettingsService<NbfcClient.AppSettings>;
 
@@ -16,6 +19,7 @@ namespace NbfcClient.ViewModels
     {
         #region Private Fields
 
+        private static readonly Logger logger = LogManager.GetCurrentClassLogger();
         private readonly IFanControlClient client;
         private readonly TrayIconRenderer renderer;
         private BitmapSource trayIcon;
@@ -78,10 +82,9 @@ namespace NbfcClient.ViewModels
             {
                 if (Set(ref this.isServiceDisabled, value) && value)
                 {
-                    client.Stop();
                     IsServiceReadOnly = false;
                     IsServiceEnabled = false;
-                    Refresh(true);
+                    ChangeServiceModeAsync(() => client.Stop());
                 }
             }
         }
@@ -93,10 +96,9 @@ namespace NbfcClient.ViewModels
             {
                 if (Set(ref this.isServiceReadOnly, value) && value)
                 {
-                    client.Start(true);
                     IsServiceDisabled = false;
                     IsServiceEnabled = false;
-                    Refresh(true);
+                    ChangeServiceModeAsync(() => client.Start(true));
                 }
             }
         }
@@ -108,10 +110,9 @@ namespace NbfcClient.ViewModels
             {
                 if (Set(ref this.isServiceEnabled, value) && value)
                 {
-                    client.Start(false);
                     IsServiceDisabled = false;
                     IsServiceReadOnly = false;
-                    Refresh(true);
+                    ChangeServiceModeAsync(() => client.Start(false));
                 }
             }
         }
@@ -201,6 +202,26 @@ namespace NbfcClient.ViewModels
 
             UpdateNotifyIcon(info.Temperature);
             UpdateProperties(info);
+        }
+
+        // Runs the service call off the UI thread, then shows the state the service reports.
+        private async void ChangeServiceModeAsync(Action serviceCall)
+        {
+            try
+            {
+                FanControlInfo info = await Task.Run(() =>
+                {
+                    serviceCall();
+                    return client.GetFanControlInfo();
+                });
+
+                UpdateNotifyIcon(info.Temperature);
+                UpdateProperties(info);
+            }
+            catch (Exception e)
+            {
+                logger.Error(e, "Changing the service mode failed");
+            }
         }
 
         private void UpdateNotifyIcon(int temperature)
