@@ -70,12 +70,11 @@ jobs:
         shell: pwsh
         run: msbuild NoteBookFanControl.NoWix.slnf -t:restore -p:RestorePackagesConfig=true -p:Configuration=ReleaseWindows -v:m
 
-      # Projects target .NET Framework 4.5, whose targeting pack is not on the runner.
       - name: Build
         shell: pwsh
         run: |
           $w = Join-Path $env:RUNNER_TEMP "wix"
-          msbuild NoteBookFanControl.Release.slnf -p:Configuration=ReleaseWindows -p:TargetFrameworkVersion=v4.8 `
+          msbuild NoteBookFanControl.Release.slnf -p:Configuration=ReleaseWindows `
             -p:CustomAfterMicrosoftCommonTargets="$env:RUNNER_TEMP\wix-ci.targets" `
             -p:WixTargetsPath="$w\wix.targets" -p:WixCATargetsPath="$w\sdk\wix.ca.targets" `
             -p:WixInstallPath="$w\" -p:WixTasksPath="$w\WixTasks.dll" -p:WixToolPath="$w\" `
