@@ -92,7 +92,10 @@ namespace StagWare.Windows
 
                 using (key = key.OpenSubKey(RegistryAutorunPath))
                 {
-                    if (key.GetValueNames().Contains(ValueName)
+                    // key is null if the Run key does not exist
+                    if (key != null
+                        && ValueName != null
+                        && key.GetValueNames().Contains(ValueName)
                         && key.GetValue(ValueName).Equals(string.Format("\"{0}\" {1}", ApplicationPath, Parameters)))
                     {
                         exists = true;
@@ -149,7 +152,8 @@ namespace StagWare.Windows
             ValueName = valueName;
             Parameters = string.Empty;
             ApplicationPath = Assembly.GetExecutingAssembly().Location;
-            AppliesToAllUsers = false;
+            // Set the field directly: the property setter would write to the registry.
+            this.appliesToAllUsers = appliesToAllUsers;
         }
 
         #endregion
@@ -172,7 +176,7 @@ namespace StagWare.Windows
 
             using (key = key.OpenSubKey(RegistryAutorunPath, true))
             {
-                key.DeleteValue(ValueName);
+                key.DeleteValue(ValueName, false);
                 key.SetValue(newName, string.Format("\"{0}\" {1}", ApplicationPath, Parameters));
             }
         }
@@ -183,7 +187,7 @@ namespace StagWare.Windows
 
             using (key = key.OpenSubKey(RegistryAutorunPath, true))
             {
-                key.DeleteValue(ValueName);
+                key.DeleteValue(ValueName, false);
             }
         }
 
