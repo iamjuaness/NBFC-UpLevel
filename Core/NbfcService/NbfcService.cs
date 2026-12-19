@@ -66,33 +66,41 @@ namespace NbfcService
         protected override void OnContinue()
         {
             logger.Info("Continuing NoteBookFanControlService");
-            this.service.Continue();
+            this.service?.Continue();
         }
 
         protected override void OnPause()
         {
             logger.Info("Pausing NoteBookFanControlService");
-            this.service.Pause();
+            this.service?.Pause();
         }
 
         protected override bool OnPowerEvent(PowerBroadcastStatus powerStatus)
         {
             logger.Info(() => "Handling power event: " + powerStatus.ToString());
 
-            switch (powerStatus)
+            // An exception here would terminate the service, which leaves the fans uncontrolled.
+            try
             {
-                case PowerBroadcastStatus.ResumeAutomatic:
-                case PowerBroadcastStatus.ResumeCritical:
-                case PowerBroadcastStatus.ResumeSuspend:
-                case PowerBroadcastStatus.QuerySuspendFailed:
-                    this.service.Continue();
-                    break;
-                case PowerBroadcastStatus.QuerySuspend:
-                case PowerBroadcastStatus.Suspend:
-                    this.service.Pause();
-                    break;
-                default:
-                    break;
+                switch (powerStatus)
+                {
+                    case PowerBroadcastStatus.ResumeAutomatic:
+                    case PowerBroadcastStatus.ResumeCritical:
+                    case PowerBroadcastStatus.ResumeSuspend:
+                    case PowerBroadcastStatus.QuerySuspendFailed:
+                        this.service?.Continue();
+                        break;
+                    case PowerBroadcastStatus.QuerySuspend:
+                    case PowerBroadcastStatus.Suspend:
+                        this.service?.Pause();
+                        break;
+                    default:
+                        break;
+                }
+            }
+            catch (Exception e)
+            {
+                logger.Error(e, "Failed to handle power event");
             }
 
             return true;

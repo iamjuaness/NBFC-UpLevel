@@ -4,76 +4,54 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"        
         
     Title="Select Config" 
-    Height="140" 
-    Width="350" 
+    SizeToContent="Height"
+    Width="420" 
     ResizeMode="NoResize" 
     WindowStartupLocation="CenterOwner" 
+    Style="{StaticResource AppWindowStyle}"
     Icon="/NoteBookFanControl;component/fan.ico"
     
     DataContext="{Binding SelectConfig, Source={StaticResource ViewModelLocator}}">
     
-    <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="*"/>
-        </Grid.ColumnDefinitions>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="50"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
+    <StackPanel Margin="12">
+        <Border Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource CardBorderBrush}"
+                BorderThickness="1" CornerRadius="6" Padding="14,12">
+            <StackPanel>
+                <TextBlock Text="Config" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
+                <DockPanel>
+                    <Button
+                        Content="Edit"
+                        Command="{Binding EditConfigCommand}"
+                        DockPanel.Dock="Right"
+                        Margin="8,0,0,0"
+                        MinWidth="60"/>
 
-        <DockPanel Grid.ColumnSpan="2">
-            <Label
-                DockPanel.Dock="Left"                
-                Content="Config:"
-                VerticalAlignment="Center"
-                Margin="10,-2,0,0"/>
+                    <ComboBox
+                        ItemsSource="{Binding AvailableConfigs}"
+                        SelectedItem="{Binding SelectedConfig}"
+                        IsEnabled="{Binding IsBusy, Converter={StaticResource BoolToInverse}}"/>
+                </DockPanel>
+            </StackPanel>
+        </Border>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button
+                Content="Cancel"
+                Command="{Binding CancelCommand}"
+                MinWidth="80"/>
 
             <Button
-                Content="Edit"
-                Command="{Binding EditConfigCommand}"                
-                DockPanel.Dock="Right"
-        	    Margin="0,0,10,0"
-                Width="60" 
-                Height="22"/>
-
-            <ComboBox
-                ItemsSource="{Binding AvailableConfigs}"
-                SelectedItem="{Binding SelectedConfig}"
-                IsEnabled="{Binding IsBusy, Converter={StaticResource BoolToInverse}}"
-                DockPanel.Dock="Right"
-                Height="22"
-                Margin="10,0,10,0"/>
-        </DockPanel>
-
-        <Button
-            Content="Cancel"
-            Command="{Binding CancelCommand}"
-            HorizontalAlignment="Left"
-            VerticalAlignment="Center" 
-            Margin="3,0,0,0"            
-            Width="75" 
-            Height="22"             
-            Grid.Row="1" 
-            Grid.Column="1"/>
-
-        <Button
-            Content="Apply"
-            Command="{Binding ApplyConfigCommand}"            
-            VerticalAlignment="Center" 
-            HorizontalAlignment="Right"
-            Margin="0,0,3,0"
-            Width="75" 
-            Height="22"             
-            Grid.Row="1" 
-            Grid.Column="0"/>
+                Content="Apply"
+                Command="{Binding ApplyConfigCommand}"
+                Style="{StaticResource PrimaryButton}"
+                Margin="8,0,0,0"
+                MinWidth="80"/>
+        </StackPanel>
 
         <ProgressBar
             Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"
             IsIndeterminate="True"
             Height="6"
-            Grid.Row="1"
-            Grid.ColumnSpan="2"
-            VerticalAlignment="Bottom" />
-    </Grid>
+            Margin="0,12,0,0"/>
+    </StackPanel>
 </Window>

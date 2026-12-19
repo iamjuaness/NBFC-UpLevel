@@ -13,6 +13,9 @@ namespace NbfcClient
         [DefaultValue(typeof(XmlWrapper<Color>), "White")]
         public XmlWrapper<Color> TrayIconForegroundColor { get; set; }
 
+        [DefaultValue("System")]
+        public string Theme { get; set; }
+
         [DefaultValue(false)]
         public bool CloseToTray { get; set; }
 

@@ -7,5 +7,8 @@ namespace NbfcClient.Services
     {
         event EventHandler<FanControlStatusChangedEventArgs> FanControlStatusChanged;
         FanControlInfo FanControlInfo { get; }
+
+        /// <summary>False if the last call to the service failed.</summary>
+        bool IsServiceAvailable { get; }
     }
 }

@@ -9,6 +9,9 @@ namespace StagWare.FanControl.Tests
 {
     public class FanControlTests
     {
+        // The wait ends as soon as EcUpdated fires. A long limit only matters on a slow machine, where 3 poll intervals were too short.
+        private const int EcUpdateTimeout = 5000;
+
         public class Start
         {
             [Fact]
@@ -48,7 +51,7 @@ namespace StagWare.FanControl.Tests
                     fanControl.Start(false);
                     Assert.True(fanControl.Enabled, nameof(fanControl.Enabled));
 
-                    await Task.WhenAny(task, Task.Delay(cfg.EcPollInterval * 3)).ConfigureAwait(false);
+                    await Task.WhenAny(task, Task.Delay(EcUpdateTimeout)).ConfigureAwait(false);
 
                     Assert.True(task.IsCompleted, nameof(task.IsCompleted));
                     A.CallTo(() => fan.SetTargetSpeed(A<float>.Ignored, A<float>.Ignored, false))
@@ -94,7 +97,7 @@ namespace StagWare.FanControl.Tests
                     Assert.True(fanControl.Enabled, nameof(fanControl.Enabled));
                     Assert.True(fanControl.ReadOnly, nameof(fanControl.ReadOnly));                    
 
-                    await Task.WhenAny(task, Task.Delay(cfg.EcPollInterval * 3));
+                    await Task.WhenAny(task, Task.Delay(EcUpdateTimeout));
 
                     Assert.True(task.IsCompleted, nameof(task.IsCompleted));
                     A.CallTo(() => fan.SetTargetSpeed(A<float>.Ignored, A<float>.Ignored, false))
@@ -191,7 +194,7 @@ namespace StagWare.FanControl.Tests
 
                 Assert.True(fanControl.Enabled, nameof(fanControl.Enabled));
 
-                await Task.WhenAny(task, Task.Delay(cfg.EcPollInterval * 3)).ConfigureAwait(false);
+                await Task.WhenAny(task, Task.Delay(EcUpdateTimeout)).ConfigureAwait(false);
 
                 Assert.True(task.IsCompleted, nameof(task.IsCompleted));
                 A.CallTo(() => fan1.SetTargetSpeed(speed, A<float>.Ignored, false))

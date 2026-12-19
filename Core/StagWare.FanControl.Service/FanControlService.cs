@@ -33,6 +33,7 @@ namespace StagWare.FanControl.Service
         private string selectedConfig;
         private int[] fanSpeedSteps;
         int fansCount;
+        private readonly Timer saveTimer;
 
         #endregion
 
@@ -40,6 +41,8 @@ namespace StagWare.FanControl.Service
 
         public FanControlService()
         {
+            this.saveTimer = new Timer(_ => SaveSettings(), null, Timeout.Infinite, Timeout.Infinite);
+
             SettingsService.BaseDirectory = Environment.OSVersion.Platform == PlatformID.Unix
                 ? "/etc/"
                 : Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
@@ -81,7 +84,9 @@ namespace StagWare.FanControl.Service
                     this.fanControl.SetTargetFanSpeed(value, fanIndex);
 
                     SettingsService.Settings.TargetFanSpeeds[fanIndex] = value;
-                    SaveSettings();
+
+                    // Debounce: a slider drag sends many calls, write the file once after it stops.
+                    this.saveTimer.Change(1000, Timeout.Infinite);
                 }
             }
         }
@@ -230,6 +235,8 @@ namespace StagWare.FanControl.Service
             if (!this.disposed)
             {
                 this.disposed = true;
+                this.saveTimer.Dispose();
+                SaveSettings();
 
                 if (this.fanControl != null)
                 {
