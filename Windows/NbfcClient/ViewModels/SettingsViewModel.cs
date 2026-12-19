@@ -26,6 +26,7 @@ namespace NbfcClient.ViewModels
         private bool closeToTray;
         private bool autostart;
         private Color trayIconColor;
+        private string theme;
 
         #endregion
 
@@ -37,6 +38,7 @@ namespace NbfcClient.ViewModels
             autorun.Parameters = StartInTrayParameter;
             trayIconColor = SettingsService.Settings.TrayIconForegroundColor;
             closeToTray = SettingsService.Settings.CloseToTray;
+            theme = SettingsService.Settings.Theme;
             autostart = autorun.Exists;
         }
 
@@ -68,6 +70,22 @@ namespace NbfcClient.ViewModels
                 }
             }
         }
+
+        public string Theme
+        {
+            get { return this.theme; }
+            set
+            {
+                if (Set(ref this.theme, value))
+                {
+                    SettingsService.Settings.Theme = value;
+                    SettingsService.Save();
+                    ThemeManager.Apply(value);
+                }
+            }
+        }
+
+        public string[] AvailableThemes { get { return ThemeManager.AvailableThemes; } }
 
         public Color TrayIconColor
         {

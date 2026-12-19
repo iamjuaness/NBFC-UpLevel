@@ -4,6 +4,7 @@ using System;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Markup;
+using SettingsService = StagWare.Settings.SettingsService<NbfcClient.AppSettings>;
 
 namespace NbfcClient
 {
@@ -13,6 +14,13 @@ namespace NbfcClient
     public partial class App : Application
     {
         private static readonly Logger logger = LogManager.GetCurrentClassLogger();
+
+        protected override void OnStartup(StartupEventArgs e)
+        {
+            // Load the theme before the first window is created
+            ThemeManager.Apply(SettingsService.Settings.Theme);
+            base.OnStartup(e);
+        }
 
         public App()
         {
@@ -32,6 +40,11 @@ namespace NbfcClient
             {
                 logger.Info("App exit");
             };
+
+            EventManager.RegisterClassHandler(
+                typeof(Window),
+                FrameworkElement.LoadedEvent,
+                new RoutedEventHandler((sender, args) => ThemeManager.ApplyTitleBar((Window)sender)));
 
             FrameworkElement.LanguageProperty.OverrideMetadata(
                 typeof(FrameworkElement), 

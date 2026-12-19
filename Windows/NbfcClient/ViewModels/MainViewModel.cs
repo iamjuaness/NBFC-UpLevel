@@ -4,9 +4,12 @@ using GalaSoft.MvvmLight.Messaging;
 using NbfcClient.Messages;
 using NbfcClient.NbfcService;
 using NbfcClient.Services;
+using NLog;
+using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Reflection;
+using System.Threading.Tasks;
 using System.Windows.Media.Imaging;
 using SettingsService = StagWare.Settings.SettingsService<NbfcClient.AppSettings>;
 
@@ -16,6 +19,7 @@ namespace NbfcClient.ViewModels
     {
         #region Private Fields
 
+        private static readonly Logger logger = LogManager.GetCurrentClassLogger();
         private readonly IFanControlClient client;
         private readonly TrayIconRenderer renderer;
         private BitmapSource trayIcon;
@@ -25,6 +29,7 @@ namespace NbfcClient.ViewModels
         private bool isServiceReadOnly;
         private bool isServiceDisabled;
         private bool isServiceEnabled;
+        private bool isServiceAvailable = true;
         private int temperature;
         private string temperatureSourceName;
         private ObservableCollection<FanControllerViewModel> fanControllers;
@@ -77,10 +82,9 @@ namespace NbfcClient.ViewModels
             {
                 if (Set(ref this.isServiceDisabled, value) && value)
                 {
-                    client.Stop();
                     IsServiceReadOnly = false;
                     IsServiceEnabled = false;
-                    Refresh(true);
+                    ChangeServiceModeAsync(() => client.Stop());
                 }
             }
         }
@@ -92,10 +96,9 @@ namespace NbfcClient.ViewModels
             {
                 if (Set(ref this.isServiceReadOnly, value) && value)
                 {
-                    client.Start(true);
                     IsServiceDisabled = false;
                     IsServiceEnabled = false;
-                    Refresh(true);
+                    ChangeServiceModeAsync(() => client.Start(true));
                 }
             }
         }
@@ -107,13 +110,26 @@ namespace NbfcClient.ViewModels
             {
                 if (Set(ref this.isServiceEnabled, value) && value)
                 {
-                    client.Start(false);
                     IsServiceDisabled = false;
                     IsServiceReadOnly = false;
-                    Refresh(true);
+                    ChangeServiceModeAsync(() => client.Start(false));
                 }
             }
         }
+
+        public bool IsServiceAvailable
+        {
+            get { return this.isServiceAvailable; }
+            private set
+            {
+                if (Set(ref this.isServiceAvailable, value))
+                {
+                    RaisePropertyChanged(nameof(IsServiceUnavailable));
+                }
+            }
+        }
+
+        public bool IsServiceUnavailable => !this.isServiceAvailable;
 
         public int Temperature
         {
@@ -188,6 +204,26 @@ namespace NbfcClient.ViewModels
             UpdateProperties(info);
         }
 
+        // Runs the service call off the UI thread, then shows the state the service reports.
+        private async void ChangeServiceModeAsync(Action serviceCall)
+        {
+            try
+            {
+                FanControlInfo info = await Task.Run(() =>
+                {
+                    serviceCall();
+                    return client.GetFanControlInfo();
+                });
+
+                UpdateNotifyIcon(info.Temperature);
+                UpdateProperties(info);
+            }
+            catch (Exception e)
+            {
+                logger.Error(e, "Changing the service mode failed");
+            }
+        }
+
         private void UpdateNotifyIcon(int temperature)
         {
             this.renderer.Color = SettingsService.Settings.TrayIconForegroundColor;
@@ -196,6 +232,7 @@ namespace NbfcClient.ViewModels
 
         private void UpdateProperties(FanControlInfo info)
         {
+            IsServiceAvailable = client.IsServiceAvailable;
             Set(ref isServiceDisabled, !info.Enabled, nameof(IsServiceDisabled));
             Set(ref isServiceReadOnly, (info.Enabled && info.ReadOnly), nameof(IsServiceReadOnly));
             Set(ref isServiceEnabled, (info.Enabled && !info.ReadOnly), nameof(IsServiceEnabled));

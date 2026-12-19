@@ -12,8 +12,8 @@ NBFC es un servicio multiplataforma para controlar los ventiladores de portátil
 |---|---|
 | Fiabilidad | Los ajustes se guardan de forma atómica. Antes, un cierre forzado o un corte de luz al guardar dejaba `NbfcServiceSettings.xml` vacío y el servicio arrancaba sin config y sin control de ventiladores. |
 | Fiabilidad | Un fallo en el autostart ya no impide que arranque todo el servicio. |
-| Cliente | Corregido un crash cuando el servicio no responde y otro en .NET 4.8 por un binding TwoWay a una propiedad de solo lectura. |
-| UI | Ventana principal rediseñada: tarjetas, control segmentado Disabled / Read-only / Enabled, temperatura grande y layout redimensionable. |
+| Cliente | Corregido un crash cuando el servicio no responde y otro en .NET 4.8 por un binding TwoWay a una propiedad de solo lectura. La ventana consulta el servicio en segundo plano, así que un servicio colgado ya no la congela, y muestra el aviso "Service not available" cuando el servicio no responde. |
+| UI | Ventana principal rediseñada: tarjetas, control segmentado Disabled / Read-only / Enabled, temperatura grande y layout redimensionable. Temas claro y oscuro (System, Light u Dark en Settings) y ventanas Settings y Select Config rediseñadas. |
 | Configs | Config nueva: **Lenovo ThinkPad T490** (`20N20041US`), probada en modo solo lectura y Enabled en hardware real. |
 | Releases | Un workflow de GitHub Actions compila y publica el instalador (`setup.exe`, `.msi`) y un zip portable al empujar un tag `v*`. |
 

@@ -2,6 +2,7 @@
 using NbfcClient.NbfcService;
 using NLog;
 using System;
+using System.Threading.Tasks;
 using System.Windows.Threading;
 
 namespace NbfcClient.Services
@@ -15,6 +16,8 @@ namespace NbfcClient.Services
         private FanControlServiceClient client;
         private FanControlInfo fanControlInfo;
         private DispatcherTimer timer;
+        private readonly object callLock = new object();
+        private bool polling;
 
         #endregion
 
@@ -24,6 +27,8 @@ namespace NbfcClient.Services
         {
             get { return fanControlInfo; }
         }
+
+        public bool IsServiceAvailable { get; private set; } = true;
 
         public int UpdateInterval
         {
@@ -173,23 +178,34 @@ namespace NbfcClient.Services
 
         private void CallServiceMethod(Action<FanControlServiceClient> action)
         {
-            try
+            // The poll runs on a worker thread, so serialize access to the shared proxy.
+            lock (callLock)
             {
-                if (client == null)
+                if (disposed)
                 {
-                    client = new FanControlServiceClient();
-                    client.Open();
+                    return;
                 }
 
-                action(client);
-            }
-            catch (Exception e)
-            {
-                logger.Warn(e, "Attempt to call a service method failed");
+                try
+                {
+                    if (client == null)
+                    {
+                        client = new FanControlServiceClient();
+                        client.Open();
+                    }
 
-                // client is null if its constructor threw
-                client?.Abort();
-                client = null;
+                    action(client);
+                    IsServiceAvailable = true;
+                }
+                catch (Exception e)
+                {
+                    logger.Warn(e, "Attempt to call a service method failed");
+                    IsServiceAvailable = false;
+
+                    // client is null if its constructor threw
+                    client?.Abort();
+                    client = null;
+                }
             }
         }
 
@@ -197,12 +213,32 @@ namespace NbfcClient.Services
 
         #region EventHandlers
 
-        void timer_Tick(object sender, EventArgs e)
+        async void timer_Tick(object sender, EventArgs e)
         {
-            FanControlInfo info = GetFanControlInfo();
+            // Skip the tick if the previous call is still running (hung service).
+            if (polling)
+            {
+                return;
+            }
 
-            fanControlInfo = info;
-            OnFanControlStatusChanged(info);
+            polling = true;
+
+            try
+            {
+                // Run the blocking WCF call off the UI thread
+                FanControlInfo info = await Task.Run(() => GetFanControlInfo());
+
+                fanControlInfo = info;
+                OnFanControlStatusChanged(info);
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "Polling the service failed");
+            }
+            finally
+            {
+                polling = false;
+            }
         }
 
         #endregion

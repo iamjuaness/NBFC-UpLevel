@@ -4,6 +4,7 @@ using NbfcClient.Messages;
 using NbfcClient.NbfcService;
 using NbfcClient.Services;
 using System;
+using System.Threading.Tasks;
 
 namespace NbfcClient.ViewModels
 {
@@ -21,6 +22,10 @@ namespace NbfcClient.ViewModels
 
         private IFanControlClient client;
         private int fanIndex;
+
+        private readonly object sendLock = new object();
+        private float? pendingSpeed;
+        private bool sending;
 
         #endregion
 
@@ -47,7 +52,7 @@ namespace NbfcClient.ViewModels
             {
                 if (Set(ref this.currentFanSpeedLevel, value))
                 {
-                    client.SetTargetFanSpeed(GetFanSpeedPercentage(value), fanIndex);
+                    QueueTargetFanSpeed(GetFanSpeedPercentage(value));
                 }
             }
         }
@@ -132,6 +137,15 @@ namespace NbfcClient.ViewModels
             Set(ref isAutoFanControlEnabled, status.AutoControlEnabled, nameof(IsAutoFanControlEnabled));
             Set(ref isCriticalModeEnabled, status.CriticalModeEnabled, nameof(IsCriticalModeEnabled));
 
+            // Do not move the slider back while a change of the user is still on its way to the service
+            lock (sendLock)
+            {
+                if (sending)
+                {
+                    return;
+                }
+            }
+
             if (status.AutoControlEnabled)
             {
                 // set the current speed level to (highest possible value) + 1 to indicate autmatic control
@@ -142,6 +156,45 @@ namespace NbfcClient.ViewModels
                 int level = (int)Math.Round((status.TargetFanSpeed / 100.0) * status.FanSpeedSteps);
                 Set(ref currentFanSpeedLevel, level, nameof(CurrentFanSpeedLevel));
             }
+        }
+
+        // The slider fires many changes. Send them in order from one worker, and send only the latest
+        // value if newer ones arrive while a call is running, so the UI thread never waits for the service.
+        private void QueueTargetFanSpeed(float speed)
+        {
+            lock (sendLock)
+            {
+                pendingSpeed = speed;
+
+                if (sending)
+                {
+                    return;
+                }
+
+                sending = true;
+            }
+
+            Task.Run(() =>
+            {
+                while (true)
+                {
+                    float next;
+
+                    lock (sendLock)
+                    {
+                        if (pendingSpeed == null)
+                        {
+                            sending = false;
+                            return;
+                        }
+
+                        next = pendingSpeed.Value;
+                        pendingSpeed = null;
+                    }
+
+                    client.SetTargetFanSpeed(next, fanIndex);
+                }
+            });
         }
 
         private float GetFanSpeedPercentage(float sliderValue)
