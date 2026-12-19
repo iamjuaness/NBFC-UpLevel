@@ -14,7 +14,7 @@
     Width="420" 
     MinWidth="380" 
     MinHeight="320"
-    Foreground="#FF2E2E2E"
+    Style="{StaticResource AppWindowStyle}"
     Icon="/NoteBookFanControl;component/fan.ico"
     WindowStartupLocation="CenterScreen" 
     StateChanged="window_StateChanged" 
@@ -23,31 +23,25 @@
     DataContext="{Binding Main, Source={StaticResource ViewModelLocator}}">
 
     <Window.Resources>
-        <SolidColorBrush x:Key="HeaderBrush" Color="#FF1F2933"/>
-        <SolidColorBrush x:Key="MutedBrush" Color="#FF6B7785"/>
-        <SolidColorBrush x:Key="AccentBrush" Color="#FF2D7DD2"/>
-        <SolidColorBrush x:Key="CardBorderBrush" Color="#FFDDE3EA"/>
-        <SolidColorBrush x:Key="PageBrush" Color="#FFF3F5F8"/>
-
         <!-- Segmented control look for the Disabled / Read-only / Enabled radio buttons -->
         <Style x:Key="SegmentStyle" TargetType="RadioButton">
-            <Setter Property="Foreground" Value="{StaticResource HeaderBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource HeaderBrush}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="bd" Padding="14,6" Background="White"
-                                BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1">
+                        <Border x:Name="bd" Padding="14,6" Background="{DynamicResource InputBrush}"
+                                BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#FFE8F1FB"/>
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource HoverBrush}"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentBrush}"/>
-                                <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
-                                <Setter Property="Foreground" Value="White"/>
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -56,8 +50,8 @@
         </Style>
 
         <Style x:Key="CardStyle" TargetType="Border">
-            <Setter Property="Background" Value="White"/>
-            <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="6"/>
             <Setter Property="Padding" Value="14,10"/>
@@ -69,7 +63,7 @@
         </Style>
     </Window.Resources>
 
-    <Grid Background="{StaticResource PageBrush}" Margin="0">
+    <Grid Margin="0">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -82,15 +76,15 @@
             <DockPanel>
                 <Button DockPanel.Dock="Right" Command="{Binding SettingsCommand}"
                         Width="28" Height="28" Padding="4" Margin="8,0,0,0" ToolTip="Settings">
-                    <Image Source="{StaticResource settings}"/>
+                    <Path Data="{StaticResource settingsGeometry}" Fill="{DynamicResource HeaderBrush}" Stretch="Uniform"/>
                 </Button>
                 <Button DockPanel.Dock="Right" Command="{Binding SelectConfigCommand}"
                         Content="Change…" Padding="10,0" Height="28" Margin="8,0,0,0"
                         ToolTip="Select a config"/>
                 <StackPanel>
-                    <TextBlock Text="Selected config" FontSize="11" Foreground="{StaticResource MutedBrush}"/>
+                    <TextBlock Text="Selected config" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
                     <TextBlock Text="{Binding SelectedConfig}" FontWeight="SemiBold"
-                               Foreground="{StaticResource HeaderBrush}" TextTrimming="CharacterEllipsis"
+                               Foreground="{DynamicResource HeaderBrush}" TextTrimming="CharacterEllipsis"
                                ToolTip="{Binding SelectedConfig}"/>
                 </StackPanel>
             </DockPanel>
@@ -106,7 +100,7 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0">
-                    <TextBlock Text="Fan control service" FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,4"/>
+                    <TextBlock Text="Fan control service" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,4"/>
                     <StackPanel Orientation="Horizontal">
                         <RadioButton Content="Disabled" Style="{StaticResource SegmentStyle}" IsChecked="{Binding IsServiceDisabled}"/>
                         <RadioButton Content="Read-only" Style="{StaticResource SegmentStyle}" IsChecked="{Binding IsServiceReadOnly}" Margin="-1,0,0,0"/>
@@ -117,16 +111,16 @@
                 <StackPanel Grid.Column="1" Margin="16,0,0,0" HorizontalAlignment="Right">
                     <TextBlock Text="{Binding TemperatureSourceName}" TextTrimming="CharacterEllipsis" MaxWidth="150"
                                ToolTip="{Binding TemperatureSourceName}"
-                               FontSize="11" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Right"/>
+                               FontSize="11" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Right"/>
                     <TextBlock Text="{Binding Temperature, StringFormat={}{0}°C}" FontSize="26" FontWeight="SemiBold"
-                               Foreground="{StaticResource HeaderBrush}" HorizontalAlignment="Right"/>
+                               Foreground="{DynamicResource HeaderBrush}" HorizontalAlignment="Right"/>
                 </StackPanel>
             </Grid>
         </Border>
 
         <!--Shown when the service does not answer-->
         <Border Grid.Row="2" Margin="12,6" Padding="14,10" VerticalAlignment="Top"
-                Background="#FFFDECEA" BorderBrush="#FFE5A29B" BorderThickness="1" CornerRadius="6"
+                Background="{DynamicResource ErrorBackgroundBrush}" BorderBrush="{DynamicResource ErrorBorderBrush}" BorderThickness="1" CornerRadius="6"
                 Panel.ZIndex="1">
             <Border.Style>
                 <Style TargetType="Border">
@@ -139,8 +133,8 @@
                 </Style>
             </Border.Style>
             <StackPanel>
-                <TextBlock Text="Service not available" FontWeight="SemiBold" Foreground="#FF9B2C20"/>
-                <TextBlock TextWrapping="Wrap" Foreground="#FF9B2C20" FontSize="11" Margin="0,2,0,0"
+                <TextBlock Text="Service not available" FontWeight="SemiBold" Foreground="{DynamicResource ErrorTextBrush}"/>
+                <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource ErrorTextBrush}" FontSize="11" Margin="0,2,0,0"
                            Text="The NoteBook FanControl service does not answer. Check that it is installed and running. This window retries every few seconds."/>
             </StackPanel>
         </Border>
@@ -149,7 +143,7 @@
         <ScrollViewer Grid.Row="2" Margin="12,0" VerticalScrollBarVisibility="Auto"
                       DataContext="{Binding FanControllers}"
                       d:DataContext="{d:DesignData /DesignData/FanControllerCollection.xaml}">
-            <ItemsControl ItemsSource="{Binding}" Foreground="{StaticResource HeaderBrush}">
+            <ItemsControl ItemsSource="{Binding}" Foreground="{DynamicResource HeaderBrush}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Border Style="{StaticResource CardStyle}" Margin="0,6" Padding="4">
@@ -162,7 +156,7 @@
 
         <!--Footer-->
         <DockPanel Grid.Row="3" Margin="12,6,12,10">
-            <TextBlock DockPanel.Dock="Right" Text="{Binding Version}" Foreground="{StaticResource MutedBrush}"
+            <TextBlock DockPanel.Dock="Right" Text="{Binding Version}" Foreground="{DynamicResource MutedBrush}"
                        FontFamily="Segoe UI Light" VerticalAlignment="Center" Margin="8,0,0,0"/>
 
             <TextBlock x:Name="wbcd" DockPanel.Dock="Right" Foreground="Red" FontSize="16" FontWeight="SemiBold"

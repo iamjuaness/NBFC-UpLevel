@@ -1,0 +1,17 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Dark theme: colors only. Control styles are in Controls.xaml. -->
+    <SolidColorBrush x:Key="PageBrush" Color="#FF14181D"/>
+    <SolidColorBrush x:Key="CardBrush" Color="#FF1E242B"/>
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#FF2F3842"/>
+    <SolidColorBrush x:Key="HeaderBrush" Color="#FFE6EAEE"/>
+    <SolidColorBrush x:Key="MutedBrush" Color="#FF93A0AD"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#FF3F8FE0"/>
+    <SolidColorBrush x:Key="AccentTextBrush" Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="HoverBrush" Color="#FF2A3441"/>
+    <SolidColorBrush x:Key="InputBrush" Color="#FF262D36"/>
+    <SolidColorBrush x:Key="DisabledBrush" Color="#FF5C6773"/>
+    <SolidColorBrush x:Key="ErrorBackgroundBrush" Color="#FF3A1F1C"/>
+    <SolidColorBrush x:Key="ErrorBorderBrush" Color="#FF7A3B34"/>
+    <SolidColorBrush x:Key="ErrorTextBrush" Color="#FFF2A59C"/>
+</ResourceDictionary>
