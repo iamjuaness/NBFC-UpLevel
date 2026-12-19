@@ -231,6 +231,33 @@ namespace StagWare.FanControl.Tests
                 A.CallTo(() => ec.ReadWord((byte)cfg.ReadRegister)).MustHaveHappened();
                 Assert.Equal(100, fan.CurrentSpeed);
             }
+
+            [Theory]
+            [InlineData(0, 0)]
+            [InlineData(1, 3.7)]
+            [InlineData(10, 37.0)]
+            [InlineData(27, 100)]
+            public static void UsesTheReadScaleWhenItIsIndependentFromTheWriteScale(byte registerValue, double expected)
+            {
+                // Same scales as the ThinkPad T490 config: levels 0-7 to write, high byte of the RPM (0-27) to read.
+                var cfg = new FanConfiguration()
+                {
+                    ReadRegister = 133,
+                    MinSpeedValue = 0,
+                    MaxSpeedValue = 7,
+                    IndependentReadMinMaxValues = true,
+                    MinSpeedValueRead = 0,
+                    MaxSpeedValueRead = 27
+                };
+
+                var ec = A.Fake<IEmbeddedController>();
+                A.CallTo(() => ec.ReadByte((byte)cfg.ReadRegister)).Returns(registerValue);
+
+                var fan = new Fan(ec, cfg, 100, false);
+                fan.GetCurrentSpeed();
+
+                Assert.Equal(expected, fan.CurrentSpeed, 1);
+            }
         }
 
         public class Reset
